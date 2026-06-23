@@ -1,9 +1,12 @@
-# semble-cli
+# semble
 
-A **general-purpose CLI and library for the [Semble](https://www.semble.io/) practice-management API** —
-designed so *any agent, human, or script* can drive Semble over its **public GraphQL API**. It models
-Semble's own concepts (contacts, patients & relationships, users) rather than any one organisation's usage
-of them.
+A **general-purpose toolkit (CLI + library) for the [Semble](https://www.semble.io/) practice-management
+API** — designed so *any agent, human, or script* can drive Semble over its **public GraphQL API**. It
+models Semble's own concepts (contacts, patients & relationships, users) rather than any one organisation's
+usage of them.
+
+> **Naming.** Published on npm as **`semble-cli`** (the package name `semble` was unavailable); the GitHub
+> repo, the `semble` binary, and the Claude plugin are all `semble`.
 
 > _Independent, community-maintained project — **not affiliated with, endorsed by, or supported by
 > Semble Ltd.** "Semble" names the API this tool interoperates with. See
@@ -71,9 +74,9 @@ This repo is also a [Claude Code plugin](https://code.claude.com/docs/en/plugins
 general usage skill. Install it into a project:
 
 ```bash
-claude plugin marketplace add /path/to/semble-cli
-claude plugin install semble@semble-cli
-# or, for a single session: claude --plugin-dir /path/to/semble-cli
+claude plugin marketplace add /path/to/semble
+claude plugin install semble@semble-oss
+# or, for a single session: claude --plugin-dir /path/to/semble
 ```
 
 ## Configuration

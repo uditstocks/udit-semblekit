@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — install semble-cli for use as a CLI, a library, and/or a Claude Code plugin.
+# install.sh — install semble for use as a CLI, a library, and/or a Claude Code plugin.
 #
 # Usage:
 #   scripts/install.sh                 # deps only (run via: node bin/semble …  or npx)
