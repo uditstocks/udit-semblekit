@@ -28,7 +28,7 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "prepare": "npm run build",
+    "prepare": "node scripts/overlay-setup.mjs && npm run build",
     "prepublishOnly": "node -e \"if (require('fs').existsSync('src/internal')) { console.error('refusing to publish: src/internal present — publish from a clean checkout, not a local working copy'); process.exit(1) }\"",
     "test": "echo 'No tests yet — a suite is added in a follow-up PR.'",
     "semble": "node bin/semble"
