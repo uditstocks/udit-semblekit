@@ -39,8 +39,8 @@ if [ -n "$PLUGIN_DIR" ]; then
   else
     echo "==> registering Claude Code plugin marketplace from $ROOT"
     claude plugin marketplace add "$ROOT"
-    echo "==> installing plugin 'semble@semble-oss'"
-    claude plugin install semble@semble-oss
+    echo "==> installing plugin 'semble@semblekit'"
+    claude plugin install semble@semblekit
     echo "   (project-scope enablement is recorded in $PLUGIN_DIR/.claude/settings.json)"
   fi
 fi

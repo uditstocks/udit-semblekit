@@ -1,5 +1,5 @@
 {
-  "name": "semble-oss",
+  "name": "semblekit",
   "description": "General-purpose Semble public GraphQL API tooling — the semble CLI + usage skill.",
   "owner": {
     "name": "Raunak Burrows"

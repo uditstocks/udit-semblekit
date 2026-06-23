@@ -1,6 +1,6 @@
-// Public library entry point. Embed semble-cli in any program/agent:
+// Public library entry point. Embed semblekit in any program/agent:
 //
-//   import { SembleClient, SembleConfig } from "semble-cli";
+//   import { SembleClient, SembleConfig } from "semblekit";
 //   const client = new SembleClient(SembleConfig.load({ profile: "sandbox" }));
 //   const patients = await client.patients.search("smith");   // → Patient[] (entities with behaviour)
 

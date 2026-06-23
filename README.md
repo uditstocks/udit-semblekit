@@ -1,12 +1,12 @@
-# semble
+# semblekit
 
 A **general-purpose toolkit (CLI + library) for the [Semble](https://www.semble.io/) practice-management
 API** — designed so *any agent, human, or script* can drive Semble over its **public GraphQL API**. It
 models Semble's own concepts (contacts, patients & relationships, users) rather than any one organisation's
 usage of them.
 
-> **Naming.** Published on npm as **`semble-cli`** (the package name `semble` was unavailable); the GitHub
-> repo, the `semble` binary, and the Claude plugin are all `semble`.
+> **Naming.** The npm package, the GitHub repo, and the Claude plugin marketplace are all **`semblekit`**;
+> the command it installs is **`semble`** (and the plugin is `semble@semblekit`).
 
 > _Independent, community-maintained project — **not affiliated with, endorsed by, or supported by
 > Semble Ltd.** "Semble" names the API this tool interoperates with. See
@@ -25,7 +25,7 @@ or a config file — never hardcoded. It runs on plain Node (built-in `fetch`, N
 ### 1. As a library (embed in any program/agent)
 
 ```js
-import { SembleClient, loadConfig } from "semble-cli";
+import { SembleClient, loadConfig } from "semblekit";
 
 const client = new SembleClient(loadConfig({ profile: "sandbox" }));
 const [patient] = await client.patients.search("smith");   // find an id to work with
@@ -40,7 +40,7 @@ return data or throw `SembleError`; they never call `process.exit` or print. Col
 Wrap a client in `SembleTracer` to capture every HTTP exchange (DevTools-style, secrets redacted):
 
 ```js
-import { SembleClient, SembleTracer, loadConfig } from "semble-cli";
+import { SembleClient, SembleTracer, loadConfig } from "semblekit";
 const client = new SembleClient(loadConfig({ profile: "sandbox" }));
 new SembleTracer(client, (record) => console.error(record)); // record = { method, url, status, … }
 ```
@@ -48,7 +48,7 @@ new SembleTracer(client, (record) => console.error(record)); // record = { metho
 ### 2. As a CLI
 
 ```bash
-npm install -g semble-cli          # or: npx semble-cli …
+npm install -g semblekit           # installs the 'semble' command  (or: npx -p semblekit semble …)
 semble patient search "smith" --limit 5        # find a patient id
 semble patient get <patientId> --json
 semble contact search "clinic" --json          # find a contact/clinician id
@@ -74,9 +74,9 @@ This repo is also a [Claude Code plugin](https://code.claude.com/docs/en/plugins
 general usage skill. Install it into a project:
 
 ```bash
-claude plugin marketplace add /path/to/semble
-claude plugin install semble@semble-oss
-# or, for a single session: claude --plugin-dir /path/to/semble
+claude plugin marketplace add /path/to/semblekit
+claude plugin install semble@semblekit
+# or, for a single session: claude --plugin-dir /path/to/semblekit
 ```
 
 ## Configuration

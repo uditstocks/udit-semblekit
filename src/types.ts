@@ -1,4 +1,4 @@
-// Type definitions for semble-cli: the raw JSON DTO shapes the Semble API returns, plus the
+// Type definitions for semblekit: the raw JSON DTO shapes the Semble API returns, plus the
 // cross-cutting infrastructure types (config inputs, HTTP chokepoint, tracer records, GraphQL
 // envelopes). The DOMAIN ENTITIES (Patient, Contact, User, …) are CLASSES that own behaviour — see
 // src/entities/*. Each entity class hydrates from the matching `*Data` DTO below, so the wire shape

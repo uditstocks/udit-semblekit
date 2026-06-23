@@ -1,4 +1,4 @@
-// Configuration for semble-cli, as the SembleConfig CLASS — it OWNS resolving a profile and answering
+// Configuration for semblekit, as the SembleConfig CLASS — it OWNS resolving a profile and answering
 // questions the transports ask ("what's the API URL? do we have credentials?").
 //
 // A resolved profile is { profile, apiUrl, openUrl, email, password, token, practiceId }.
