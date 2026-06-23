@@ -1,0 +1,14 @@
+{
+  "name": "semble-oss",
+  "description": "General-purpose Semble public GraphQL API tooling — the semble CLI + usage skill.",
+  "owner": {
+    "name": "Raunak Burrows"
+  },
+  "plugins": [
+    {
+      "name": "semble",
+      "source": ".",
+      "description": "General-purpose Semble public GraphQL API CLI + skill: patients & relationships, contacts, users. Adds the `semble` binary to PATH."
+    }
+  ]
+}

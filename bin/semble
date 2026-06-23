@@ -1,0 +1,7 @@
+#!/usr/bin/env node
+// semble — CLI entry point. Thin launcher; all logic is in src/cli.ts, compiled to dist/cli.js so
+// the same code is reachable as a library too. This file is referenced by package.json "bin" and is
+// the executable a Claude Code plugin places on PATH. Run `npm run build` (or `npm install`, which
+// triggers the `prepare` script) to generate dist/ before invoking.
+import { run } from "../dist/cli.js";
+run();

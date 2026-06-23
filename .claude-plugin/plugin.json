@@ -1,0 +1,9 @@
+{
+  "name": "semble",
+  "description": "General-purpose Semble public GraphQL API tooling: a `semble` CLI (patients & relationships, contacts, users) plus a usage skill. Usable by any agent.",
+  "version": "0.4.0",
+  "author": {
+    "name": "Raunak Burrows"
+  },
+  "license": "MIT"
+}
