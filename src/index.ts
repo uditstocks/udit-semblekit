@@ -1,6 +1,6 @@
 // Public library entry point. Embed semblekit in any program/agent:
 //
-//   import { SembleClient, SembleConfig } from "semblekit";
+//   import { SembleClient, SembleConfig } from "@burrows99/semblekit";
 //   const client = new SembleClient(SembleConfig.load({ profile: "sandbox" }));
 //   const patients = await client.patients.search("smith");   // → Patient[] (entities with behaviour)
 

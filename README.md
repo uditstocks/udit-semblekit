@@ -5,8 +5,9 @@ API** — designed so *any agent, human, or script* can drive Semble over its **
 models Semble's own concepts (contacts, patients & relationships, users) rather than any one organisation's
 usage of them.
 
-> **Naming.** The npm package, the GitHub repo, and the Claude plugin marketplace are all **`semblekit`**;
-> the command it installs is **`semble`** (and the plugin is `semble@semblekit`).
+> **Naming.** Published to the **GitHub Packages** npm registry as **`@burrows99/semblekit`**; the GitHub
+> repo and brand are **`semblekit`**, the command it installs is **`semble`** (plugin: `semble@semblekit`).
+> Installing from GitHub Packages needs a one-time `.npmrc` (see [Install](#2-as-a-cli)).
 
 > _Independent, community-maintained project — **not affiliated with, endorsed by, or supported by
 > Semble Ltd.** "Semble" names the API this tool interoperates with. See
@@ -25,7 +26,7 @@ or a config file — never hardcoded. It runs on plain Node (built-in `fetch`, N
 ### 1. As a library (embed in any program/agent)
 
 ```js
-import { SembleClient, loadConfig } from "semblekit";
+import { SembleClient, loadConfig } from "@burrows99/semblekit";
 
 const client = new SembleClient(loadConfig({ profile: "sandbox" }));
 const [patient] = await client.patients.search("smith");   // find an id to work with
@@ -40,7 +41,7 @@ return data or throw `SembleError`; they never call `process.exit` or print. Col
 Wrap a client in `SembleTracer` to capture every HTTP exchange (DevTools-style, secrets redacted):
 
 ```js
-import { SembleClient, SembleTracer, loadConfig } from "semblekit";
+import { SembleClient, SembleTracer, loadConfig } from "@burrows99/semblekit";
 const client = new SembleClient(loadConfig({ profile: "sandbox" }));
 new SembleTracer(client, (record) => console.error(record)); // record = { method, url, status, … }
 ```
@@ -48,7 +49,11 @@ new SembleTracer(client, (record) => console.error(record)); // record = { metho
 ### 2. As a CLI
 
 ```bash
-npm install -g semblekit           # installs the 'semble' command  (or: npx -p semblekit semble …)
+# semblekit is on the GitHub Packages registry. One-time setup — point the @burrows99 scope at it and
+# authenticate with a GitHub token (a classic PAT with the read:packages scope):
+printf '@burrows99:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN\n' >> ~/.npmrc
+
+npm install -g @burrows99/semblekit            # installs the 'semble' command
 semble patient search "smith" --limit 5        # find a patient id
 semble patient get <patientId> --json
 semble contact search "clinic" --json          # find a contact/clinician id

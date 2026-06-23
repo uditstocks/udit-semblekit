@@ -1,0 +1,32 @@
+name: Release
+
+# Publishes @burrows99/semblekit to the GitHub Packages npm registry on every semver tag.
+# Release flow:  npm version <patch|minor|major>  →  git push --follow-tags  →  this runs.
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+  packages: write # GITHUB_TOKEN needs this to publish to GitHub Packages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@burrows99"
+
+      # The clean CI checkout has no src/internal overlay, so prepublishOnly passes and the published
+      # tarball is the public, open-API-only build.
+      - run: npm ci
+
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
