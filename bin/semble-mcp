@@ -1,0 +1,10 @@
+#!/usr/bin/env node
+// semble-mcp — MCP server entry point (stdio). Thin launcher; all logic is in src/mcp/run.ts, compiled
+// to dist/mcp/run.js. Run `npm run build` (or `npm install`, which triggers `prepare`) to generate dist/
+// before invoking. Point an MCP host at this file, e.g.:
+//   npx @modelcontextprotocol/inspector node bin/semble-mcp
+import { run } from "../dist/mcp/run.js";
+run().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
