@@ -8,18 +8,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { SembleClient } from "../client.js";
 import { getMcpRegistrars } from "./registry.js";
-
-// ── tool-result helpers ────────────────────────────────────────────────────────
-export type ToolResult = { content: Array<{ type: "text"; text: string }>; isError?: boolean };
-
-export const ok = (data: unknown): ToolResult => ({
-  content: [{ type: "text", text: typeof data === "string" ? data : JSON.stringify(data, null, 2) }],
-});
-
-export const fail = (error: unknown): ToolResult => ({
-  content: [{ type: "text", text: "error: " + (error instanceof Error ? error.message : String(error)) }],
-  isError: true,
-});
+import { ok, fail, setMcpDeid } from "./result.js";
 
 // Shared annotation for the read tools: no side effects, talks to an external system.
 export const READ_ONLY = { readOnlyHint: true, openWorldHint: true } as const;
@@ -99,6 +88,7 @@ export function registerOpenTools(server: McpServer, client: SembleClient): void
 // buildServer(client): an McpServer with the open tools plus any tools registered by an optional overlay.
 // Empty registry → the public server (open tools only).
 export function buildServer(client: SembleClient): McpServer {
+  setMcpDeid(client.getConfig().deid); // redact patient direct identifiers in every tool result by default
   const server = new McpServer({ name: "semblekit", version: "0.4.0" });
   registerOpenTools(server, client);
   for (const registrar of getMcpRegistrars()) registrar(server, client);

@@ -9,6 +9,7 @@ export type { SembleClientExtension } from "./client.js";
 export { OpenApi } from "./open-api.js";
 export { SembleTracer } from "./tracer.js";
 export { SembleConfig, loadConfig, PRESETS, parseEnv, loadEnvFile, findProjectEnvFiles } from "./config.js";
+export { redact, redactForOutput, resolveDeid, REDACTED } from "./redact.js";
 
 // Resources (the I/O layer bound to a SembleClient). SembleResource is the common parent — it holds
 // the bound client and the shared transport helpers (gql/gqlList/assertOk) every resource reuses.

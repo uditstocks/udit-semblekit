@@ -11,13 +11,13 @@ export class Contacts extends SembleResource {
   // get(id): resolve a contact by id. Returns null if not found.
   async get(id: string): Promise<Contact | null> {
     const data = await this.client.open.getContact(id);
-    return data ? new Contact(data) : null;
+    return data ? new Contact(this.present(data)) : null;
   }
 
   // search(query, { limit, pageSize }): find contacts matching `query` (name/email/telephone/
   // specialization/identification number). With no query, lists all contacts. Paginated.
   async search(query?: string, opts: PaginationOptions = {}): Promise<Contact[]> {
     const rows = await this.client.open.searchContacts(query, opts);
-    return rows.map((contactData) => new Contact(contactData));
+    return rows.map((contactData) => new Contact(this.present(contactData)));
   }
 }

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { loadConfig } from "../config.js";
 import { SembleClient } from "../client.js";
 import { SembleTracer } from "../tracer.js";
+import { redactForOutput } from "../redact.js";
 import { SembleError, SembleValidationError, SembleConfigError } from "../errors.js";
 import type { TraceRecord, TraceSink } from "../types.js";
 
@@ -18,12 +19,21 @@ export interface GlobalOptions {
   trace?: boolean;
   traceFull?: boolean;
   envFile?: string;
+  deid?: boolean;
   [key: string]: unknown;
 }
 
-// out(data): primary output → stdout (string as-is, otherwise pretty JSON).
+// De-identify CLI output by default — clientFor() flips this from the resolved config (flag / $SEMBLE_DEID).
+let outputDeid = true;
+export function setOutputDeid(enabled: boolean): void {
+  outputDeid = enabled;
+}
+
+// out(data): primary output → stdout, with direct patient identifiers redacted unless de-id is off.
+// A string is printed as-is (free-text scrubbed); anything else is pretty JSON.
 export function out(data: unknown): void {
-  process.stdout.write(typeof data === "string" ? data + "\n" : JSON.stringify(data, null, 2) + "\n");
+  const result = redactForOutput(data, outputDeid);
+  process.stdout.write(typeof result === "string" ? result + "\n" : JSON.stringify(result, null, 2) + "\n");
 }
 
 // msg(s): human/diagnostic messaging → stderr.
@@ -36,7 +46,9 @@ export function msg(s: string): void {
 // so there is an audit trail with no patient data on disk; --trace (or $SEMBLE_TRACE) captures the
 // full request/response (headers + bodies) to the file and echoes it to stderr.
 export function clientFor(opts: GlobalOptions = {}, profileOverride?: string): SembleClient {
-  const client = new SembleClient(loadConfig({ profile: profileOverride || opts.profile }));
+  // --no-deid forces de-id off for this invocation; otherwise the config resolves it ($SEMBLE_DEID, default on).
+  const client = new SembleClient(loadConfig({ profile: profileOverride || opts.profile, deid: opts.deid === false ? false : undefined }));
+  setOutputDeid(client.getConfig().deid);
   const full = !!(opts.traceFull || process.env.SEMBLE_TRACE_FULL);
   const tracing = full || !!(opts.trace || process.env.SEMBLE_TRACE);
   // --trace clips bodies to 4000 chars (or $SEMBLE_TRACE_MAX); --trace-full keeps them whole.

@@ -15,6 +15,7 @@ export interface LoadConfigOptions {
   password?: string;
   token?: string;
   practiceId?: string;
+  deid?: boolean;
 }
 
 export interface Preset {

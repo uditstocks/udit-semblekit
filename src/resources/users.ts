@@ -10,12 +10,12 @@ export class Users extends SembleResource {
   // get(id): resolve a user by id. Returns null if not found.
   async get(id: string): Promise<User | null> {
     const data = await this.client.open.getUser(id);
-    return data ? new User(data) : null;
+    return data ? new User(this.present(data)) : null;
   }
 
   // list({ limit, pageSize }): the practice's users, paginated (follows pageInfo.hasMore).
   async list(opts: PaginationOptions = {}): Promise<User[]> {
     const rows = await this.client.open.listUsers(opts);
-    return rows.map((userData) => new User(userData));
+    return rows.map((userData) => new User(this.present(userData)));
   }
 }

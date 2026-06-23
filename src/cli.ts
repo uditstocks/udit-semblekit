@@ -31,6 +31,7 @@ function buildProgram(): Command {
     .option("--trace", "print every HTTP request/response (headers + bodies, secrets redacted) to stderr — like the DevTools Network tab")
     .option("--trace-full", "like --trace but with WHOLE, untruncated bodies (can be large; $SEMBLE_TRACE_MAX sets a custom clip)")
     .option("--env-file <path>", "load creds/config from a dotenv file (default: $SEMBLE_ENV_FILE, else auto-discover .env / .claude/.env walking up to the project root)")
+    .option("--no-deid", "show patient direct identifiers — disables the default de-identification (names, email, DOB, … are redacted unless this is set, or $SEMBLE_DEID=false)")
     .showHelpAfterError("(add --help for usage)")
     .configureHelp({ showGlobalOptions: true });
 

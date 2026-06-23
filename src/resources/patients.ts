@@ -22,27 +22,27 @@ export class Patients extends SembleResource {
   // get(id): resolve a patient by id. Returns null if not found.
   async get(id: string): Promise<Patient | null> {
     const data = await this.client.open.getPatient(id);
-    return data ? new Patient(data) : null;
+    return data ? new Patient(this.present(data)) : null;
   }
 
   // search(query, { limit, pageSize }): find patients matching `query` (name/email/etc). With no
   // query, lists patients. Paginated (follows pageInfo.hasMore) so results aren't truncated.
   async search(query?: string, opts: PaginationOptions = {}): Promise<Patient[]> {
     const rows = await this.client.open.searchPatients(query, opts);
-    return rows.map((patientData) => new Patient(patientData));
+    return rows.map((patientData) => new Patient(this.present(patientData)));
   }
 
   // listRelationships(patientId): all of a patient's related-account relationships.
   async listRelationships(patientId: string): Promise<RelatedAccount[]> {
     const rows = await this.client.open.getPatientRelationships(patientId);
-    return rows.map((relatedAccountData) => new RelatedAccount(relatedAccountData));
+    return rows.map((relatedAccountData) => new RelatedAccount(this.present(relatedAccountData)));
   }
 
   // resolveAccount(id): look a related-account id up as BOTH a contact and a user, so a caller can
   // see how it resolves. Returns { contact, user } (either may be null).
   async resolveAccount(id: string): Promise<{ contact: Contact | null; user: User | null }> {
     const [contactData, userData] = await Promise.all([this.client.open.getContact(id), this.client.open.getUser(id)]);
-    return { contact: contactData ? new Contact(contactData) : null, user: userData ? new User(userData) : null };
+    return { contact: contactData ? new Contact(this.present(contactData)) : null, user: userData ? new User(this.present(userData)) : null };
   }
 
   // addRelationship(patientId, accountId, { label, type }): link a related account. `label` is

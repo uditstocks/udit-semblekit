@@ -15,6 +15,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { SembleConfigError, SembleAuthError } from "./errors.js";
+import { resolveDeid } from "./redact.js";
 import type { LoadConfigOptions, Preset, FileProfile, ConfigFile } from "./types.js";
 
 export const PRESETS: Record<string, Preset> = {
@@ -30,6 +31,7 @@ export interface SembleConfigFields {
   password?: string;
   token?: string;
   practiceId?: string;
+  deid?: boolean;
 }
 
 const pick = (...values: Array<string | undefined>): string | undefined =>
@@ -63,6 +65,11 @@ export class SembleConfig {
   get practiceId(): string | undefined { return this.#data.practiceId; }
   set practiceId(value: string | undefined) { this.#data.practiceId = value; }
 
+  // deid: whether output is de-identified — direct patient identifiers (name, email, dob, …) redacted.
+  // ON unless explicitly set false, so agents don't read patient PII by default.
+  get deid(): boolean { return this.#data.deid !== false; }
+  set deid(value: boolean) { this.#data.deid = value; }
+
   // load({ profile, ...overrides }): resolve a profile into a SembleConfig. overrides may set
   // apiUrl/openUrl/email/password/token/practiceId (used for CLI flags).
   static load({ profile, ...overrides }: LoadConfigOptions = {}): SembleConfig {
@@ -85,6 +92,7 @@ export class SembleConfig {
       password: pick(overrides.password, env.SEMBLE_PASSWORD, fileProfile.password),
       token: pick(overrides.token, env.SEMBLE_TOKEN, fileProfile.token),
       practiceId: pick(overrides.practiceId, env.SEMBLE_PRACTICE_ID, fileProfile.practiceId),
+      deid: resolveDeid(overrides.deid), // de-identify output by default; off via flag or $SEMBLE_DEID
     });
   }
 

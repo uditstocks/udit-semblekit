@@ -5,6 +5,7 @@
 // orchestrate multi-step flows. Domain behaviour lives on the entity classes.
 
 import type { SembleClient } from "../client.js";
+import { redact } from "../redact.js";
 
 export abstract class SembleResource {
   // The shared client. Protected: subclasses reach the transports + sibling resources through it
@@ -13,5 +14,13 @@ export abstract class SembleResource {
 
   constructor(client: SembleClient) {
     this.client = client;
+  }
+
+  // present(dto): a DE-IDENTIFIED deep copy of a DTO, for hydrating an entity meant for DISPLAY — direct
+  // patient identifiers (name, email, dob, …) are redacted unless de-id is off (client.config.deid). The
+  // person resources hydrate through this, so Patient/Contact/User entities are pseudonymised everywhere
+  // (CLI line + JSON + MCP). The raw transport DTO is untouched, so write paths read real values directly.
+  protected present<T>(dto: T): T {
+    return redact(dto, this.client.config.deid);
   }
 }

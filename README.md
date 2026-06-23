@@ -34,6 +34,13 @@ ships four ways to use it: a `semble` CLI, an importable library, an MCP server,
 
 Semble is a practice-management / EHR system, so treat everything it returns as sensitive.
 
+- **De-identification (on by default).** Output is pseudonymised before any agent, CLI, or MCP client sees
+  it: direct identifiers — name, email, date of birth, phone, address, NHS number — are redacted, and
+  free-text is scrubbed for embedded emails / phone / NHS numbers, while Semble's opaque ids and clinical
+  values are kept. Per the [ICO](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-sharing/anonymisation/pseudonymisation/),
+  pseudonymised data is *still personal data* — this reduces what agents read, it does not anonymise.
+  Disable with the CLI `--no-deid` flag or `SEMBLE_DEID=false` (honoured by the CLI and the MCP server; for
+  MCP it is set at launch, so an agent cannot turn it off itself).
 - **Health data.** `patient` data is likely special-category personal data under UK GDPR / the Data
   Protection Act. You remain the controller or processor for anything you move with this tool. Prefer the
   sandbox for development.
