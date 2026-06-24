@@ -4,6 +4,7 @@
 // don't import this program assembler.
 
 import { Command, CommanderError } from "commander";
+import { VERSION } from "./version.js";
 import { loadEnvFile } from "./config.js";
 import { loadOverlay } from "./load-overlay.js";
 import { registerContact } from "./commands/contact.js";
@@ -25,7 +26,7 @@ function buildProgram(): Command {
   program
     .name("semble")
     .description("General-purpose CLI for the Semble API — usable by any agent, human, or script.")
-    .version("0.4.0")
+    .version(VERSION)
     .option("-p, --profile <name>", "config/env profile to use (e.g. sandbox, prod)")
     .option("--json", "machine-readable JSON output")
     .option("--trace", "print every HTTP request/response (headers + bodies, secrets redacted) to stderr — like the DevTools Network tab")

@@ -1,6 +1,6 @@
 {
   "name": "@burrows99/semblekit",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "CLI, library & MCP server for the Semble practice-management API — usable by any agent, human, or script.",
   "type": "module",
   "bin": {

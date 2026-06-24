@@ -61,12 +61,29 @@ their behaviour, thin resources do I/O, and a single fetch chokepoint makes requ
 
 ## Install
 
-Requires **Node ≥ 18**. semblekit is published to the **GitHub Packages** npm registry, which needs a
-one-time scope + token setup (a GitHub token with the `read:packages` scope):
+Requires **Node ≥ 18**. semblekit is published to the **GitHub Packages** npm registry, which requires
+a token **even for public reads** — so there's a one-time scope + token setup (a GitHub token with the
+`read:packages` scope).
+
+With the [GitHub CLI](https://cli.github.com/) (recommended — substitutes your token automatically, no
+copy-paste):
 
 ```bash
-printf '@burrows99:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN\n' >> ~/.npmrc
+gh auth refresh -h github.com -s read:packages   # one-time: ensure your token can read packages
+printf '@burrows99:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "$(gh auth token)" >> ~/.npmrc
+```
 
+Without it, [create a token](https://github.com/settings/tokens/new?scopes=read:packages) with the
+`read:packages` scope, then add these two lines to `~/.npmrc` (replace `<TOKEN>` with the real value):
+
+```ini
+@burrows99:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=<TOKEN>
+```
+
+Then install:
+
+```bash
 npm install -g @burrows99/semblekit   # global: the `semble` CLI + `semble-mcp` MCP server
 # or, as a library in a project:
 npm install @burrows99/semblekit

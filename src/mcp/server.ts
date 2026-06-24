@@ -6,6 +6,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { VERSION } from "../version.js";
 import type { SembleClient } from "../client.js";
 import { getMcpRegistrars } from "./registry.js";
 import { ok, fail, setMcpDeid } from "./result.js";
@@ -89,7 +90,7 @@ export function registerOpenTools(server: McpServer, client: SembleClient): void
 // Empty registry → the public server (open tools only).
 export function buildServer(client: SembleClient): McpServer {
   setMcpDeid(client.getConfig().deid); // redact patient direct identifiers in every tool result by default
-  const server = new McpServer({ name: "semblekit", version: "0.4.0" });
+  const server = new McpServer({ name: "semblekit", version: VERSION });
   registerOpenTools(server, client);
   for (const registrar of getMcpRegistrars()) registrar(server, client);
   return server;
