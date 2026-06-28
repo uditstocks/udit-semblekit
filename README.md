@@ -47,9 +47,12 @@ Semble is a practice-management / EHR system, so treat everything it returns as 
 - **Credentials.** Supplied via flags, environment variables, or `~/.config/semble/config.json` — never
   hardcoded. Keep them out of version control; the tool never logs credential values.
 - **Tracing & data on disk.** Every command appends request *metadata* (no bodies) to `.semble/trace.jsonl`.
-  `--trace` / `--trace-full` additionally persist full request **and response bodies — which may contain
-  patient data** — to that file. Secrets (tokens) are redacted, patient data is not. `.semble/` is
-  git-ignored by default; avoid full tracing against production data unless your obligations allow it.
+  `--trace` / `--trace-full` additionally persist full request **and response bodies** to that file (and
+  echo them to stderr). Secrets (tokens) are always redacted, and — because de-identification is on by
+  default — patient direct identifiers in those bodies are de-identified too, so traces honour the same
+  "no patient PII by default" guarantee as normal output. Disabling de-id (`--no-deid` / `SEMBLE_DEID=false`)
+  is what surfaces raw patient data in traces. `.semble/` is git-ignored by default; still avoid full
+  tracing against production data with de-id disabled unless your obligations allow it.
 
 ## Background
 

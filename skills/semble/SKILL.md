@@ -48,7 +48,9 @@ exit `0` success · `1` runtime error · `2` usage error.
 - **Tracing.** Every command appends a **metadata** line (method, URL, status, timing — no bodies) to
   **`.semble/trace.jsonl`** where it runs, as an audit trail (no patient data on disk). **`--trace`** (or
   `$SEMBLE_TRACE`) escalates to the **full** request/response — headers + bodies — written to that file
-  *and* echoed to **stderr** (DevTools-style) for debugging. Secrets (`x-token`, JWTs) are redacted;
-  `stdout` stays clean data, so `--trace` is pipe-safe. Override dir: `$SEMBLE_TRACE_DIR`. Bodies clip to
+  *and* echoed to **stderr** (DevTools-style) for debugging. Secrets (`x-token`, JWTs) are redacted, and
+  patient PII in bodies is de-identified too (unless de-id is disabled), so traces stay free of patient
+  identifiers by default; `stdout` stays clean data, so `--trace` is pipe-safe. Override dir:
+  `$SEMBLE_TRACE_DIR`. Bodies clip to
   4000 chars — use **`--trace-full`** (or `$SEMBLE_TRACE_FULL`) for whole payloads, or
   `$SEMBLE_TRACE_MAX=<chars>` for a custom cap.

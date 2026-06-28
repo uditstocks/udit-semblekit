@@ -68,6 +68,9 @@ export type TraceSink = (record: TraceRecord) => void;
 export interface SembleTracerOptions {
   captureBodies?: boolean;
   maxBody?: number;
+  // de-identify patient PII in traced bodies. Defaults to the client config's deid (on unless disabled),
+  // so traces honour the same "no patient PII by default" guarantee as the CLI/MCP output.
+  deid?: boolean;
 }
 
 // ── GraphQL transport envelopes ───────────────────────────────────────────────────
