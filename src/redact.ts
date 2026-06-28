@@ -30,21 +30,41 @@ const UK_PHONE = /(?:\+?44\s?|0)(?:\d\s?){9,12}\d/g;
 const scrub = (text: string): string =>
   text.replace(EMAIL, REDACTED).replace(NHS_NUMBER, REDACTED).replace(UK_PHONE, REDACTED);
 
+// Free-text field names (compared case-insensitively). Scrubbing is SCOPED to these — only the VALUES of
+// genuine free-text fields are run through the scrubbers. This is deliberate: opaque ids and structured
+// values (id, relationshipId, status, codes, …) must be preserved verbatim (pseudonymisation, not
+// anonymisation), but the NHS-number / phone patterns match ANY 10-ish-digit number, so scrubbing every
+// string would silently clobber a numeric id or reference. Restricting to free-text fields keeps the
+// promise "opaque ids and clinical values are preserved" while still catching PII embedded in prose.
+const FREE_TEXT_KEYS = new Set(
+  [
+    "comments", "comment", "notes", "note", "description", "term",
+    "text", "reason", "summary", "history", "details", "freeText",
+  ].map((key) => key.toLowerCase()),
+);
+
 // redact(value, enabled): a DEEP COPY with direct identifiers masked — field-named identifiers become
-// "[redacted]" and free-text strings are scrubbed for embedded emails / phone numbers / NHS numbers.
-// Opaque ids and clinical values are preserved (pseudonymisation, not anonymisation). The input is never
-// mutated. enabled=false returns the value unchanged.
+// "[redacted]" and the values of free-text fields (see FREE_TEXT_KEYS) are scrubbed for embedded emails /
+// phone numbers / NHS numbers. Opaque ids and clinical values are preserved (pseudonymisation, not
+// anonymisation). The input is never mutated. enabled=false returns the value unchanged.
 export function redact<T>(value: T, enabled = true): T {
-  return (enabled ? walk(value) : value) as T;
+  return (enabled ? walk(value, false) : value) as T;
 }
 
-function walk(value: unknown): unknown {
-  if (typeof value === "string") return scrub(value);
-  if (Array.isArray(value)) return value.map(walk);
+// walk(value, freeText): recurse a value. `freeText` becomes true once we are inside a known free-text
+// field (FREE_TEXT_KEYS), and ONLY then are string values scrubbed for embedded identifiers. Outside
+// free text, non-PII strings (ids, codes, status, …) are preserved verbatim so opaque identifiers
+// survive; PII-named fields are masked regardless of context.
+function walk(value: unknown, freeText: boolean): unknown {
+  if (typeof value === "string") return freeText ? scrub(value) : value;
+  if (Array.isArray(value)) return value.map((item) => walk(item, freeText));
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
-      out[key] = PII_KEYS.has(key.toLowerCase()) && typeof val === "string" ? REDACTED : walk(val);
+      const lower = key.toLowerCase();
+      out[key] = PII_KEYS.has(lower) && typeof val === "string"
+        ? REDACTED
+        : walk(val, freeText || FREE_TEXT_KEYS.has(lower));
     }
     return out;
   }
@@ -53,11 +73,12 @@ function walk(value: unknown): unknown {
 
 // redactForOutput(data, enabled): serialize-then-redact, for the CLI / MCP output layers. JSON-serializing
 // first turns domain entities (whose fields are private, so a direct walk sees nothing) into their plain
-// DTOs; the DTO is then redacted. Strings (e.g. a CLI one-line summary) are scrubbed in place.
+// DTOs; the DTO is then redacted field-aware. A bare string (e.g. a CLI one-line summary) is returned
+// unchanged: it has no field context, and these summaries are built from entity fields already redacted
+// at hydration — so scrubbing it again would only risk clobbering an opaque id it contains.
 export function redactForOutput(data: unknown, enabled: boolean): unknown {
-  if (!enabled) return data;
-  if (typeof data === "string") return scrub(data);
-  return walk(JSON.parse(JSON.stringify(data ?? null)));
+  if (!enabled || typeof data === "string") return data;
+  return walk(JSON.parse(JSON.stringify(data ?? null)), false);
 }
 
 // resolveDeid(explicit?): the effective setting. An explicit value (CLI flag / call option) wins; otherwise
